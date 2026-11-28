@@ -30,9 +30,9 @@ import java.util.concurrent.Executors
 /**
  * What the camera saw in one frame.
  *
- * scores     - MediaPipe blendshape scores by name, or null if no face was found
- * faceBox    - where the face sits in the frame, 0-1 on each axis, or null
- * brightness - average brightness of the frame, 0 (black) to 1 (white)
+ * scores:     MediaPipe blendshape scores by name, null if no face
+ * faceBox:    where the face is in the frame, 0-1 on each axis, or null
+ * brightness: average brightness of the frame, 0 (black) to 1 (white)
  */
 class FaceFrame(
     val scores: Map<String, Float>?,
@@ -42,13 +42,11 @@ class FaceFrame(
 )
 
 /**
- * Runs the camera and Google's MediaPipe Face Landmarker, entirely on the phone - no
- * video leaves the device. Shared by the student screen, the set-up screen and
- * calibration, so all three see the face the same way.
+ * Camera + Google's MediaPipe Face Landmarker, all on the phone (no video leaves the
+ * device). Used by student mode, setup and calibration.
  *
- * The phone is used sideways and can be turned either way round, so the analyser is told
- * the screen's current rotation whenever it changes. That keeps the face upright in the
- * frames MediaPipe sees, which it needs to find the face at all.
+ * The phone is sideways and can be flipped either way, so the analyzer gets the screen
+ * rotation whenever it changes. MediaPipe needs the face upright or it won't find it.
  */
 class FaceTracker(
     private val activity: AppCompatActivity,
@@ -72,7 +70,7 @@ class FaceTracker(
     private val displayManager =
         activity.getSystemService(Context.DISPLAY_SERVICE) as DisplayManager
 
-    /** Turning the phone 180 degrees does not restart the screen, so listen for it. */
+    /** Flipping the phone 180 degrees doesn't restart the activity, so listen for it. */
     private val displayListener = object : DisplayManager.DisplayListener {
         override fun onDisplayChanged(displayId: Int) {
             val rotation = currentRotation()
@@ -103,7 +101,7 @@ class FaceTracker(
 
     override fun onResume(owner: LifecycleOwner) {
         displayManager.registerDisplayListener(displayListener, null)
-        // Another screen (e.g. calibration) may have taken the camera. Take it back.
+        // Another screen (like calibration) might have the camera. Take it back.
         if (provider != null) bind()
     }
 
@@ -198,7 +196,7 @@ class FaceTracker(
         val bitmap = try {
             imageProxy.toBitmap()
         } finally {
-            // Must close on every path or the camera stalls after a few frames.
+            // Has to be closed on every path or the camera stalls after a few frames.
             imageProxy.close()
         }
 
@@ -220,7 +218,7 @@ class FaceTracker(
         }
     }
 
-    /** MediaPipe calls this on its own thread. Hands a FaceFrame to the screen's UI thread. */
+    /** Called on MediaPipe's thread. Passes the FaceFrame to the UI thread. */
     private fun onResult(result: FaceLandmarkerResult, @Suppress("UNUSED_PARAMETER") input: MPImage) {
         val shapes = result.faceBlendshapes()
         val scores = if (shapes.isPresent && shapes.get().isNotEmpty()) {
@@ -240,7 +238,7 @@ class FaceTracker(
         activity.runOnUiThread { onFrame(frame) }
     }
 
-    /** Average brightness from a coarse 16 x 16 grid - plenty to tell if a room is too dark. */
+    /** Average brightness from a 16 x 16 grid, enough to tell if the room is too dark. */
     private fun brightnessOf(b: Bitmap): Float {
         val n = 16
         var sum = 0f

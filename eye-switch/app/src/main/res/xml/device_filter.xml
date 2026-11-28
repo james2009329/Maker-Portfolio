@@ -1,9 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  USB vendor IDs of the serial chips found on common ESP32 dev boards.
-  If your board is not picked up automatically, run it once and check Logcat for the
-  vendor id, then add it here. The app still works without a match - you just have to
-  open it yourself instead of it launching on plug-in.
+USB vendor IDs of the serial chips on common ESP32 dev boards.
+If your board isn't picked up, run the app once, check Logcat for the vendor id and add
+it here. The app works without a match, it just won't open by itself on plug-in.
 -->
 <resources>
     <!-- Silicon Labs CP210x (CP2102, CP2104) -->

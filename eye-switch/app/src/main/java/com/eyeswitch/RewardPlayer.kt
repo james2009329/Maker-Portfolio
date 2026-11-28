@@ -11,10 +11,10 @@ import android.os.Looper
 import android.util.Log
 
 /**
- * Plays the sound reward for a gesture: a song the teacher chose from the phone, or a
- * short built-in tune if none was chosen (or the chosen file won't play).
+ * Plays a gesture's sound reward: the song the teacher picked, or a built-in tune if
+ * none was picked or the file won't play.
  *
- * Call everything from the main thread.
+ * Main thread only.
  */
 class RewardPlayer(private val context: Context) {
 
@@ -123,9 +123,9 @@ class RewardPlayer(private val context: Context) {
 }
 
 /**
- * Generates a short, cheerful tune for each gesture, so a student can learn that
- * "looking left sounds like this". The melodies are original, built from the
- * pentatonic scale so any combination of notes sounds pleasant.
+ * Makes a short tune for each gesture so a student can learn what each look sounds
+ * like. The melodies aren't from real songs. They use the pentatonic scale so any notes
+ * sound fine together.
  */
 object Jingle {
 
@@ -161,7 +161,7 @@ object Jingle {
             pos += restLen
         }
 
-        // Fade the last half second so the tune never cuts off abruptly.
+        // Fade the last half second so it doesn't cut off.
         val fade = minOf(total, rate / 2)
         for (i in 0 until fade) {
             val idx = total - fade + i
@@ -170,7 +170,7 @@ object Jingle {
         return out
     }
 
-    /** Quick attack, then a gentle decay - like a plucked note rather than a buzzer. */
+    /** Fast attack, then a decay, like a plucked note instead of a beep. */
     private fun envelope(i: Int, len: Int): Double {
         val attack = maxOf(1, len / 20)
         return if (i < attack) {

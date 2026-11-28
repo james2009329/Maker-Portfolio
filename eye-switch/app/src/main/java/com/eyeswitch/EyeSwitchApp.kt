@@ -6,9 +6,8 @@ import android.os.Handler
 import android.os.Looper
 
 /**
- * Holds the one USB connection to the switch box for the whole app, so moving between
- * the home, set-up and student screens never drops the connection. Screens subscribe to
- * hear when the box is plugged in or pulled out.
+ * Keeps one USB connection to the switch box for the whole app, so it doesn't drop when
+ * changing screens. Screens subscribe to plug/unplug events.
  */
 class EyeSwitchApp : Application() {
 

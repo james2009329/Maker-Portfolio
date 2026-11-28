@@ -1,28 +1,28 @@
 /*
-  Disk-and-wheel mechanical integrator: main controller (ESP32).
+  Mechanical integrator, main controller (ESP32).
 
-  A wheel rides on a turntable at radius r. With no slip, R * dtheta_w = r * dtheta, so
-      wheel rotation = (1/R) * integral of r dtheta.
-  Setting r = k * f(theta) makes the wheel's total rotation proportional to the integral of f.
-  Negative r (wheel past the disk centre) turns the wheel backwards, giving signed area.
+  A wheel rides on the turntable at radius r. If it doesn't slip, R * dtheta_w = r * dtheta, so
+      wheel rotation = (1/R) * integral of r dtheta
+  With r = k * f(theta), the wheel's rotation is proportional to the integral of f.
+  Past the disk centre r is negative and the wheel turns backwards (signed area).
 
-  Two stationary steppers drive the disk through a belt differential:
+  Both steppers stay still and drive the disk through a belt differential:
       motorA = turntable + carriage
       motorB = turntable - carriage
-  Same direction spins the disk, opposite directions slide the carriage (sets r).
+  Same direction spins the disk, opposite slides the carriage (changes r).
 
-  The sweep is split into segments of SEG turntable steps. What the radius does inside a
-  segment decides which numerical rule the machine computes:
+  Each sweep is split into segments of SEG turntable steps. RULE picks what r does inside a
+  segment:
       LEFT  set r = k f(x_i), then turn the disk     -> left Riemann sum   (error ~ h)
       MID   set r = k f(x_i + h/2), then turn        -> midpoint rule      (error ~ h^2)
-      TRAP  slide r linearly while the disk turns    -> trapezoidal rule   (error ~ h^2)
-  Defaults (TRAP, SEG 5) give the original smooth demo.
+      TRAP  slide r while the disk turns             -> trapezoidal rule   (error ~ h^2)
+  TRAP with SEG 5 is the original smooth demo.
 
-  NO ENDSTOPS. Carriage step 0 is wherever the carriage sits at power-on. Jog the wheel over
-  the disk centre with SLIDE, then send ZERO, before any run that uses negative radius.
+  No endstops, so carriage step 0 is wherever it was at power-on. Before using negative
+  radius, SLIDE the wheel over the disk centre and send ZERO.
 
-  The display board pushes its own saved calibration (CALIB:...) on every boot, which
-  overwrites this board's values. Fix calibration on the display, not only here.
+  The display board sends its saved calibration (CALIB:...) every time it boots, which
+  overwrites this board's values. Change calibration on the display.
 
   Serial commands (USB or display):
     RUN [FLAT|SLOPE|CURVE|DRAWN|SQUARE|SINE]  start / resume a sweep
@@ -40,17 +40,17 @@
     CALIB_RECALC                               recompute steps/mm
     DRAW_DATA:<v1,v2,...>                      load a drawn curve
 
-  At the end of every sweep it prints (USB serial only):
-    RESULT,<rule>,<function>,<segSteps>,<segments>,<ticks>,<wheel_rad>,<clips>
-  A non-zero clips count means the radius hit its limit and that run is not a valid integral.
+    At the end of a sweep it prints this on USB serial:
+      RESULT,<rule>,<function>,<segSteps>,<segments>,<ticks>,<wheel_rad>,<clips>
+    If clips isn't 0, the radius hit its limit and the run isn't a valid integral.
 */
 
 #include <Wire.h>
 #include <Preferences.h>
 #include <math.h>
 
-// Enums must come before any function. The Arduino IDE generates function
-// prototypes near the top of the file, and they need these types to exist.
+// Enums go before all the functions. The Arduino IDE puts its generated prototypes near
+// the top of the file and they need these types.
 enum Mode { FLAT, SLOPE, CURVE, DRAWN, SQUARE, SINE };
 enum Rule { LEFT, MID, TRAP };
 
@@ -74,9 +74,9 @@ long segSteps = 5;       // segment size h in turntable steps (5 = smooth demo)
 const float FUNC_PEAK   = 4000.0;
 const float PEAK_X_FRAC = 0.45;
 
-// Negative radius = disk carriage moves past the point where the wheel sits
-// over the disk centre. Needs carriage step 0 to be the exact centre
-// (use SLIDE + ZERO to set it). Turn on with NEG ON. Needed for SINE.
+// Negative radius = the carriage goes past the point where the wheel is over the disk
+// centre. Needs step 0 at the exact centre (SLIDE, then ZERO). Turn on with NEG ON.
+// SINE needs it.
 bool allowNegativeRadius = false;
 
 const int STEP_PULSE_US = 5;

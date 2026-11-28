@@ -13,8 +13,8 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.textfield.TextInputEditText
 
 /**
- * Home. Three big choices - Start, Set up, Settings - and which student is selected.
- * Kept deliberately simple so a busy aide can get a student going in two taps.
+ * Home screen: Start, Set up, Settings, and the selected student. Kept simple so an
+ * aide can get a student started in two taps.
  */
 class MainActivity : AppCompatActivity() {
 

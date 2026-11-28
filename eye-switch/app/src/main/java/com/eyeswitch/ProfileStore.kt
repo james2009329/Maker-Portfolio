@@ -3,8 +3,8 @@ package com.eyeswitch
 import android.content.Context
 
 /**
- * The list of students. Each one has a name and its own Settings file, so switching
- * student brings back their calibration, actions and target style in one tap.
+ * The student list. Each student has a name and their own Settings file, so switching
+ * students brings back their calibration, actions and target style.
  */
 class ProfileStore(private val context: Context) {
 
@@ -42,7 +42,7 @@ class ProfileStore(private val context: Context) {
         prefs.edit().putString("name_$id", name.trim()).apply()
     }
 
-    /** Removes a student and their settings. The last remaining student cannot be removed. */
+    /** Removes a student and their settings. Can't remove the last one. */
     fun delete(id: String): Boolean {
         val remaining = ids - id
         if (remaining.isEmpty()) return false

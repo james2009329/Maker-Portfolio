@@ -14,8 +14,8 @@ import androidx.viewpager2.widget.ViewPager2
 import com.google.android.material.button.MaterialButton
 
 /**
- * The first-run walkthrough: three cards a teacher swipes through, covering mounting
- * the phone, plugging in the toy and calibrating. Reachable again from "How to set up".
+ * First-run walkthrough: three cards on mounting the phone, plugging in the toy and
+ * calibrating. Also opens from "How to set up".
  */
 class OnboardingActivity : AppCompatActivity() {
 

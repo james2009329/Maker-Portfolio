@@ -8,16 +8,15 @@ import android.view.View
 import android.view.animation.LinearInterpolator
 
 /**
- * Fills the screen with colour as a reward.
+ * Full-screen colour reward.
  *
- * SAFETY - photosensitive epilepsy. Some students with multiple disabilities have
- * seizure disorders that flashing light can trigger. The accessibility guideline
- * (WCAG 2.3.1) forbids more than three flashes in any one second. This class never
- * flashes at all: the screen fades in over FADE_IN_MS, drifts slowly between two
- * related colours taking DRIFT_MS each way, and fades out over FADE_OUT_MS.
+ * Safety: some of these students have seizure disorders that flashing light can
+ * trigger. WCAG 2.3.1 allows at most three flashes per second, and this never flashes:
+ * it fades in over FADE_IN_MS, drifts between two similar colours (DRIFT_MS each way),
+ * and fades out over FADE_OUT_MS.
  *
- * These are constants, not settings, on purpose - nobody should be able to speed them
- * up by accident. The colours are soft rather than saturated, and there is no red.
+ * These are constants, not settings, so nobody can speed them up by accident. Colours
+ * are soft, and there's no red.
  */
 class Lights(private val view: View) {
 
@@ -73,7 +72,7 @@ class Lights(private val view: View) {
         private const val FADE_IN_MS = 600f
         private const val FADE_OUT_MS = 900f
         private const val DRIFT_MS = 2500f
-        /** Slightly see-through so the teacher can still check the camera view. */
+        /** Slightly transparent so the teacher can still see the camera view. */
         private const val MAX_ALPHA = 0.85f
     }
 }

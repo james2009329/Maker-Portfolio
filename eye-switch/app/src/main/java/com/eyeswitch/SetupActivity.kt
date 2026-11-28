@@ -15,9 +15,8 @@ import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.progressindicator.LinearProgressIndicator
 
 /**
- * Set up, for staff. Shows the camera with an oval to fit the student's face into, warns
- * if the room is too dark, runs calibration, shows a live left-right reading, and has
- * one-tap buttons to try each look's action without the student.
+ * Setup screen for staff: camera view with a face oval, low-light warning, calibration,
+ * a live left/right reading, and buttons to test each look's action.
  */
 class SetupActivity : AppCompatActivity() {
 

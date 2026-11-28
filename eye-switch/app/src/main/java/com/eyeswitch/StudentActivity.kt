@@ -21,13 +21,12 @@ import com.google.android.material.button.MaterialButton
 import kotlin.math.max
 
 /**
- * Student mode, landscape. Two big targets sit at the ends of the screen; the student
- * looks at one and holds the look, a ring fills, and whatever the teacher chose happens.
+ * Student mode. Two big targets at the ends of the screen. The student holds a look at
+ * one, its ring fills, and the teacher's chosen action runs.
  *
- * The same screen runs calibration (MODE_CALIBRATE): it asks the student to look at the
- * middle, then the left target, then the right one, and records where their eyes point
- * for each. With the camera at one end of the phone those three are never symmetrical,
- * which is why calibrating per student matters.
+ * MODE_CALIBRATE uses the same screen to record where the eyes point at the middle, the
+ * left target and the right target. The camera is at one end of the phone so these
+ * aren't symmetrical, which is why each student gets calibrated.
  */
 class StudentActivity : AppCompatActivity() {
 

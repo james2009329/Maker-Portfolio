@@ -31,7 +31,7 @@
         <item name="postSplashScreenTheme">@style/Theme.EyeSwitch</item>
     </style>
 
-    <!-- Screens slide in gently instead of jumping. -->
+    <!-- Screens slide in instead of jumping. -->
     <style name="EyeSwitch.WindowAnimations" parent="@android:style/Animation.Activity">
         <item name="android:activityOpenEnterAnimation">@anim/screen_enter</item>
         <item name="android:activityOpenExitAnimation">@anim/screen_hold</item>

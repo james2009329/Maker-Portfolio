@@ -13,12 +13,11 @@ import kotlin.math.min
 import kotlin.math.sin
 
 /**
- * One big round target in student mode. The student looks at it, and a ring fills around
- * it while they hold the look. When it fires, the target gives a slow bloom of its own
- * colour.
+ * One target in student mode. A ring fills while the student holds a look, and the
+ * target blooms when it fires.
  *
- * Everything is flat colour and every movement is slow - a gentle breathing pulse, an
- * easing ring and a ripple lasting well over a second - so nothing flashes.
+ * Flat colours and slow animation only (breathing pulse, easing ring, ~1.4 s ripple),
+ * so nothing flashes.
  */
 class TargetView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null
@@ -34,7 +33,7 @@ class TargetView @JvmOverloads constructor(
     var pointsLeft: Boolean = true
         set(v) { field = v; invalidate() }
 
-    /** When false the target sits dim, so the student is not drawn to it. */
+    /** When false the target is dimmed so the student isn't drawn to it. */
     var active: Boolean = true
         set(v) {
             field = v
@@ -77,7 +76,7 @@ class TargetView @JvmOverloads constructor(
         val base = min(width, height) / 2f * 0.60f
         val colour = Palette.of(gesture)
 
-        // Ease the ring towards its target so it glides rather than jumps.
+        // Ease toward the target value so the ring doesn't jump.
         shownProgress += (targetProgress - shownProgress) * 0.22f
         if (kotlin.math.abs(targetProgress - shownProgress) < 0.002f) shownProgress = targetProgress
 

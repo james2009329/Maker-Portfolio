@@ -12,11 +12,11 @@ import com.hoho.android.usbserial.driver.UsbSerialPort
 import com.hoho.android.usbserial.driver.UsbSerialProber
 
 /**
- * Talks to the ESP32 over the phone's USB-C port in host (OTG) mode, through the board's
- * own USB-to-serial chip (CP2102 or CH340), so nothing else sits between phone and board.
+ * Talks to the ESP32 over USB-C in OTG host mode, through the board's USB-serial chip
+ * (CP2102 or CH340).
  *
  * Protocol: one line per press, "A<pulseMs>\n" or "B<pulseMs>\n", e.g. "A250\n". The
- * pulse length travels with each press, so it can change without reflashing the sketch.
+ * pulse length is sent every time so it can change without reflashing.
  */
 class UsbSerialManager(
     private val context: Context,
@@ -66,7 +66,7 @@ class UsbSerialManager(
         try {
             context.unregisterReceiver(permissionReceiver)
         } catch (e: IllegalArgumentException) {
-            // Receiver was not registered. Harmless.
+            // Receiver wasn't registered, ignore.
         }
         close()
     }
@@ -76,7 +76,7 @@ class UsbSerialManager(
      * this device it shows the system prompt first and connects from the receiver above.
      */
     fun connect() {
-        // Already open - nothing to do. A dead port is cleared on the next failed write.
+        // Already open. A dead port gets cleared on the next failed write.
         if (port != null) {
             status = Status.CONNECTED
             return
@@ -126,7 +126,7 @@ class UsbSerialManager(
                 p.dtr = true
                 p.rts = true
             } catch (e: UnsupportedOperationException) {
-                // Some drivers do not expose these. Not fatal.
+                // Some drivers don't support these, that's fine.
             }
             port = p
             status = Status.CONNECTED
@@ -139,11 +139,11 @@ class UsbSerialManager(
     }
 
     /**
-     * Presses one of the two switch outputs. Safe to call from any thread.
-     * If the cable was pulled out this quietly marks itself disconnected rather than
-     * crashing, and the next connect() call will pick the board up again.
+     * Presses one of the two switch outputs. Safe from any thread. If the cable was pulled
+     * it marks itself disconnected instead of crashing, and the next connect() finds the
+     * board again.
      *
-     * @param channel 'A' or 'B' - which relay, and so which 3.5 mm jack
+     * @param channel 'A' or 'B': which relay, and which 3.5 mm jack
      */
     fun sendPulse(channel: Char, pulseMs: Int) {
         val p = port

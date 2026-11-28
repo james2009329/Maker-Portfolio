@@ -8,9 +8,9 @@ import android.view.HapticFeedbackConstants
 import android.view.View
 
 /**
- * Carries out whatever the teacher assigned to a gesture: press the switch, play the
- * song, show the lights, or a mix. Used by student mode and by the test buttons on the
- * set-up screen, so a test does exactly what the real thing does.
+ * Runs whatever the teacher set for a gesture: press the switch, play the song, show
+ * the lights, or a mix. Student mode and the test buttons on the setup screen both
+ * use this, so a test works the same as a real press.
  */
 class ActionRunner(context: Context, lightsView: View) {
 
@@ -24,7 +24,7 @@ class ActionRunner(context: Context, lightsView: View) {
         null
     }
 
-    /** @param feel a view to buzz gently, so staff holding the phone feel each press. */
+    /** @param feel view to vibrate so staff holding the phone feel each press. */
     fun perform(gesture: Gesture, settings: Settings, feel: View? = null) {
         val action = settings.actionFor(gesture)
         if (action == Action.NONE) return

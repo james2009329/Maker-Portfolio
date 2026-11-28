@@ -4,12 +4,12 @@ import kotlin.math.abs
 import kotlin.math.sign
 
 /**
- * One camera frame's worth of readings.
+ * Readings from one camera frame.
  *
- * blink      - how shut both eyes are, 0-1 (the less-shut eye, so both must close)
- * lookLeft   - progress towards the left target, 0-1
- * lookRight  - progress towards the right target, 0-1
- * horizontal - the raw sideways eye turn, kept so calibration can sample it
+ * blink:      how shut both eyes are, 0-1 (uses the less-shut eye, so both must close)
+ * lookLeft:   progress toward the left target, 0-1
+ * lookRight:  progress toward the right target, 0-1
+ * horizontal: raw sideways eye reading, kept so calibration can sample it
  */
 data class FaceSignals(
     val blink: Float,
@@ -19,10 +19,9 @@ data class FaceSignals(
 )
 
 /**
- * Where the eyes point while the student looks at the middle, the left target and the
- * right target, all on the same raw scale. Mapping live readings between these three
- * points means "1.0" always means "looking at that target", for every student and for
- * whichever end of the phone the camera is on.
+ * Raw sideways eye reading while the student looks at the middle, the left target and
+ * the right target. Live readings get mapped between these three so 1.0 means looking
+ * at that target, for any student and either camera position.
  */
 data class Calibration(val centre: Float, val left: Float, val right: Float) {
 
@@ -43,12 +42,11 @@ data class Calibration(val centre: Float, val left: Float, val right: Float) {
 }
 
 /**
- * Turns MediaPipe's face "blendshape" scores into FaceSignals.
+ * Turns MediaPipe's blendshape scores into FaceSignals.
  *
- * MediaPipe reports, for each eye, how far it is turned inward (towards the nose) and
- * outward (towards the ear). Looking to your own right turns your right eye outward and
- * your left eye inward, so those are averaged into one sideways number: positive for
- * right, negative for left. Using both eyes makes it steadier than either alone.
+ * MediaPipe gives each eye an "in" (toward the nose) and "out" (toward the ear) score.
+ * Looking right turns the right eye out and the left eye in, so those get averaged into
+ * one sideways number: positive = right, negative = left. Using both eyes is steadier.
  */
 object Blendshapes {
 
@@ -82,11 +80,11 @@ object Blendshapes {
 }
 
 /**
- * Decides when a held gesture counts as a deliberate signal.
+ * Decides when a held gesture counts.
  *
- * The rule is the same for every gesture: it must be held continuously for
- * holdDurationMs, then it fires ONCE. It cannot fire again until the student lets go
- * and refractoryMs has passed. A gesture whose action is "Nothing" is ignored entirely.
+ * Same rule for every gesture: hold it for holdDurationMs and it fires once. It can't
+ * fire again until the student lets go and refractoryMs has passed. Gestures set to
+ * "Nothing" are ignored.
  */
 class GestureDetector(private val settings: Settings) {
 
@@ -99,7 +97,7 @@ class GestureDetector(private val settings: Settings) {
     @Volatile var current: Gesture? = null
         private set
 
-    /** 0.0 to 1.0 - how far through the hold the student is. Drives the fill rings. */
+    /** 0.0 to 1.0, how far through the hold. Used for the fill rings. */
     @Volatile var holdProgress: Float = 0f
         private set
 
@@ -107,7 +105,7 @@ class GestureDetector(private val settings: Settings) {
     private var firedForThisHold = false
     private var lastFiredAtMs = 0L
 
-    /** Call when a frame has no face. Resets everything so progress cannot be banked. */
+    /** Call when a frame has no face. Resets everything so progress can't carry over. */
     fun onNoFace() {
         current = null
         firedForThisHold = false
@@ -119,7 +117,7 @@ class GestureDetector(private val settings: Settings) {
     fun onFace(signals: FaceSignals, nowMs: Long): Gesture? {
         val candidate = pickGesture(signals)
 
-        // Switching gesture - or letting go - restarts the clock.
+        // Changing gesture or letting go restarts the timer.
         if (candidate != current) {
             current = candidate
             heldSinceMs = nowMs
@@ -151,7 +149,7 @@ class GestureDetector(private val settings: Settings) {
     }
 
     private fun pickGesture(s: FaceSignals): Gesture? {
-        // With the eyes shut there is no iris to read, so any gaze reading is noise.
+        // Eyes shut means no iris to read, so the gaze reading is just noise.
         if (s.blink >= settings.blinkThreshold) {
             return if (settings.isEnabled(Gesture.BLINK)) Gesture.BLINK else null
         }
@@ -168,7 +166,7 @@ class GestureDetector(private val settings: Settings) {
         }
     }
 
-    /** Clears everything, e.g. after the teacher changes a setting. */
+    /** Clears everything, e.g. after a setting changes. */
     fun reset() {
         onNoFace()
         lastFiredAtMs = 0L

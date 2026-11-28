@@ -21,9 +21,9 @@ import com.google.android.material.slider.Slider
 import kotlin.math.roundToInt
 
 /**
- * Settings for the current student. The everyday choices come first - what each look
- * does, how sensitive it is, what the targets look like - and the fine-tuning sliders
- * sit under Advanced. Every change saves straight away.
+ * Settings for the current student. Main options first (what each look does,
+ * sensitivity, target style), fine-tuning sliders under Advanced. Changes save
+ * immediately.
  */
 class SettingsActivity : AppCompatActivity() {
 

@@ -1,32 +1,28 @@
 /*
-  Holonomic differential swerve drivetrain — 8x NEMA17 steppers, 4 modules, ESP32.
+  Differential swerve drivetrain: 4 modules, 8 NEMA17 steppers, ESP32.
 
-  Each module is driven by two steppers through a differential:
+  Each module has two motors through a differential:
       motorA = drive + steer
       motorB = drive - steer
-  Equal speeds drive the wheel; opposite speeds rotate the module.
+  Same speed drives the wheel, opposite speeds turn the module.
 
-  The robot takes a velocity vector (vx, vy) and a rotation rate (omega). Each module
-  solves for its own speed and heading:
+  The robot gets (vx, vy, omega). For each module:
       module_vx   = vx - omega * y
       module_vy   = vy + omega * x
       wheel speed = hypot(module_vx, module_vy)
       wheel angle = atan2(module_vy, module_vx)
 
-  NO AZIMUTH FEEDBACK. There are no encoders on the module pivots. Headings are tracked by
-  dead reckoning — the firmware integrates the steer rate it commands and assumes the motors
-  complied. Consequences:
-    1. All four modules must be physically pointed forward at power-on, and again after any
-       calibration spin test, since the tests move them.
-    2. A skipped step or a bumped module puts the estimate permanently out of sync with
-       reality. Re-zero from the menu. An AS5600 per module is the real fix.
+  No encoders on the module pivots, so headings are dead reckoned from the steer commands.
+  Point all four modules forward at power-on and after a calibration spin test. A skipped
+  step or a bump throws a module off until it's re-zeroed from the menu. Plan is to add an
+  AS5600 to each module.
 
-  Gear ratios: drive 1.969:1 (0.166292 m of travel per motor revolution),
-  steering 15:128 (8.533 motor revolutions per module revolution).
+  Gear ratios: drive 1.969:1 (0.166292 m per motor rev), steering 15:128
+  (8.533 motor revs per module rev).
 
-  JavaScript in the embedded page must use arrow functions, const f = () => {}, and never
-  the older declaration keyword. The Arduino IDE's prototype scanner does not know the HTML
-  is inside a string, and reads such a declaration as C++, which breaks the build.
+  JS in the web page has to use arrow functions (const f = () => {}), not the old
+  declaration keyword. The Arduino IDE's prototype generator doesn't know the HTML is a
+  string, tries to read those as C++, and the build breaks.
 
   Libraries: FastAccelStepper, AsyncTCP, ESPAsyncWebServer, ArduinoJson.
 */
@@ -56,9 +52,9 @@ const float TRACK_WIDTH_M = 0.290f;
 const float MODULE_X[NUM_MODULES] = { +WHEELBASE_M/2, +WHEELBASE_M/2, -WHEELBASE_M/2, -WHEELBASE_M/2 };
 const float MODULE_Y[NUM_MODULES] = { +TRACK_WIDTH_M/2, -TRACK_WIDTH_M/2, +TRACK_WIDTH_M/2, -TRACK_WIDTH_M/2 };
 
-// Stated in motor revolutions/s^2 so it scales with MICROSTEPPING. A hardcoded steps/s^2
-// value silently becomes 32x too weak at 1/32 microstepping, and modules then cannot reach
-// their commanded steer rate before the command decays.
+// In motor revs/s^2 so it scales with MICROSTEPPING. A fixed steps/s^2 value ends up
+// 32x too weak at 1/32 microstepping, and the modules can't reach their steer rate before
+// the command decays.
 const float ACCEL_REV_PER_S2      = 100.0f;
 const uint32_t ACCEL_STEPS_PER_S2 = (uint32_t)(ACCEL_REV_PER_S2 * STEPS_PER_REV);
 
@@ -87,13 +83,12 @@ MotorPins modulePins[NUM_MODULES][2] = {
   { {4,  22}, {18, 23} },
 };
 
-// Two index spaces, deliberately kept separate:
-//   hardware index (hw)   0-3 = a row of modulePins = one physical pair of motors/drivers.
+// Two different indexes, don't mix them up:
+//   hw (hardware index)   0-3 = a row of modulePins = one pair of motors/drivers.
 //                         motorA[], motorB[], driveInvert[], steerInvert[] use this.
-//   logical position (m)  0-3 = front-left, front-right, back-left, back-right.
+//   m (logical position)  0-3 = front-left, front-right, back-left, back-right.
 //                         MODULE_X[], MODULE_Y[], estimatedAngle[] use this.
-// moduleMap[m] = hw is the bridge, set by calibration. driveSwerve() is the only place
-// the conversion happens.
+// moduleMap[m] = hw, set by calibration. Only driveSwerve() converts between them.
 uint8_t moduleMap[NUM_MODULES]   = { 0, 1, 2, 3 };
 int8_t  driveInvert[NUM_MODULES] = { 1, 1, 1, 1 };
 int8_t  steerInvert[NUM_MODULES] = { 1, 1, 1, 1 };
@@ -574,8 +569,8 @@ const char index_html[] PROGMEM = R"HTMLPAGE(
         revS.className = calStr[h] < 0 ? "rev" : "";
       };
 
-      // Apply immediately so the next SPIN test shows the new direction. Saving is
-      // still what makes it stick across a reboot.
+      // Apply now so the next SPIN test uses the new direction. Save to keep it
+      // after a reboot.
       revD.addEventListener("click", () => {
         const h = calMap[p];
         calDrv[h] = -calDrv[h];
@@ -684,7 +679,7 @@ const char index_html[] PROGMEM = R"HTMLPAGE(
   setupJoystick("leftZone", "leftStick", true);
   setupJoystick("rightZone", "rightStick", false);
 
-  // Resend continuously so holding a stick still doesn't trip the comms-timeout stop.
+  // Keep resending while a stick is held so the comms timeout doesn't stop the robot.
   setInterval(() => {
     if (currentMode === "joystick") {
       send({ type: "joystick", lx: leftX, ly: leftY, rx: rightX });
@@ -726,8 +721,8 @@ const char index_html[] PROGMEM = R"HTMLPAGE(
     send({ type: "numeric", action: "rotate", value: v });
   });
 
-  // Until calstate arrives we show nothing, so a stale screen never implies a
-  // calibration the robot doesn't actually have.
+  // Show nothing until calstate arrives, so an old screen can't show a calibration
+  // the robot doesn't have.
   buildCalCards();
   refreshDiagram();
 </script>
@@ -758,9 +753,9 @@ void driveSwerve(float vx, float vy, float omega_dps, float dt) {
                         : atan2f(mvy, mvx) * 180.0f / (float)M_PI;
   }
 
-  // Desaturation: rotation stacks on translation, so a module can be asked to exceed max
-  // speed. Scale all four down together — scaling only the fast one distorts the direction
-  // the robot actually travels.
+  // Desaturation: rotation adds to translation, so a module can get asked to go past max
+  // speed. Scale all four down by the same factor. Scaling only the fast one changes the
+  // direction the robot drives.
   float fastest = 0.0f;
   for (int m = 0; m < NUM_MODULES; m++) if (targetSpeed[m] > fastest) fastest = targetSpeed[m];
   if (fastest > MAX_DRIVE_SPEED_MPS) {
@@ -772,8 +767,8 @@ void driveSwerve(float vx, float vy, float omega_dps, float dt) {
     float error = wrapAngleDeg(targetAngleDeg[m] - estimatedAngle[m]);
     float speed = targetSpeed[m];
 
-    // Angle optimization: never rotate a module more than 90 degrees. Past that, point the
-    // opposite way and drive the wheel backwards — same motion, far less steering travel.
+    // Never turn a module more than 90 deg. Past that, point it the other way and run the
+    // wheel backwards. Same motion, much less steering.
     if (fabsf(error) > 90.0f) {
       error = wrapAngleDeg(error + 180.0f);
       speed = -speed;
@@ -871,8 +866,8 @@ void onWsEvent(AsyncWebSocket *server, AsyncWebSocketClient *client, AwsEventTyp
       if (mp.isNull() || di.isNull() || si.isNull()) return;
       if (mp.size() != NUM_MODULES || di.size() != NUM_MODULES || si.size() != NUM_MODULES) return;
 
-      // Must be a permutation of 0..3. A duplicate would leave one pair uncommanded and
-      // double-command another.
+      // Has to be a permutation of 0..3, otherwise one motor pair gets no commands and
+      // another gets two.
       uint8_t cand[NUM_MODULES];
       bool seen[NUM_MODULES] = { false, false, false, false };
       for (int i = 0; i < NUM_MODULES; i++) {

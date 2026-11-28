@@ -4,7 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.net.Uri
 
-/** The three things a student can do on purpose to make something happen. */
+/** The three gestures a student can use to trigger something. */
 enum class Gesture(val key: String) {
     LOOK_LEFT("left"),
     LOOK_RIGHT("right"),
@@ -45,9 +45,8 @@ enum class Sensitivity(val threshold: Float) {
 enum class TargetStyle { COLOURS, ANIMALS, ARROWS }
 
 /**
- * Every tunable value for ONE student lives here, so the screens and the detector read
- * from exactly one place. Each student profile gets its own file. Everything is saved the
- * moment it changes.
+ * Every tunable value for one student, in one place for the screens and the detector.
+ * Each student has their own file. Changes save immediately.
  */
 class Settings(context: Context, val profileId: String = ProfileStore(context).currentId) {
 
@@ -109,9 +108,9 @@ class Settings(context: Context, val profileId: String = ProfileStore(context).c
     // ---- Calibration ----
 
     /**
-     * Calibration records one number - how far the eyes are turned sideways - while the
-     * student looks at the middle, the left target and the right target. With the camera
-     * at one end of the phone those three are rarely symmetrical, which is why it matters.
+     * Calibration records the sideways eye reading while the student looks at the middle,
+     * the left target and the right target. With the camera at one end of the phone these
+     * are rarely symmetrical.
      */
     val calibration: Calibration?
         get() {
@@ -163,8 +162,8 @@ class Settings(context: Context, val profileId: String = ProfileStore(context).c
         set(v) = prefs.edit().putBoolean("sound_enabled", v).apply()
 
     /**
-     * The rear camera usually has a better lens and sensor than the front one, which
-     * helps with a student wearing glasses, where lens glare is the usual problem.
+     * The rear camera usually has a better lens and sensor than the front one, which helps
+     * with glare from glasses.
      */
     var useBackCamera: Boolean
         get() = prefs.getBoolean("use_back_camera", false)
@@ -204,9 +203,9 @@ class Settings(context: Context, val profileId: String = ProfileStore(context).c
         val REWARD_CHOICES_MS = longArrayOf(3000L, 6000L, 10000L)
 
         /**
-         * Starting point before a teacher changes anything: looking right presses the
-         * switch (the original goal), looking left plays a song with lights, and blink
-         * is off, since staff at the classroom said gaze works better for these students.
+         * Defaults: look right presses the switch (the original goal), look left plays a song
+         * with lights, blink is off. Staff in the classroom said gaze works better than
+         * blinking for these students.
          */
         fun defaultAction(g: Gesture): Action = when (g) {
             Gesture.LOOK_RIGHT -> Action.SWITCH_A

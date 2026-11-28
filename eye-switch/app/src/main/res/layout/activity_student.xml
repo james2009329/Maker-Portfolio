@@ -80,7 +80,7 @@
             app:layout_constraintTop_toTopOf="parent" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-    <!-- Song-and-lights reward: a slow full-screen colour wash. Never flashes. -->
+    <!-- Song-and-lights reward: slow full-screen colour wash, no flashing. -->
     <View
         android:id="@+id/lightsView"
         android:layout_width="match_parent"

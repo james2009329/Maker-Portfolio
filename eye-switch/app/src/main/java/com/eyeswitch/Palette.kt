@@ -3,8 +3,8 @@ package com.eyeswitch
 import android.graphics.Color
 
 /**
- * The app's colours, for code that draws by hand. Flat colours only - no gradients.
- * The same values are in res/values/colors.xml for layouts.
+ * App colours for code that draws directly. Flat colours, no gradients. Same values as
+ * res/values/colors.xml.
  */
 object Palette {
     val BACKGROUND = Color.parseColor("#0F1B2D")

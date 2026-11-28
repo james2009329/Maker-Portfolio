@@ -75,11 +75,10 @@ char lblB[24] = "B: 50";
 char lblC[24] = "C: 10";
 
 // ================= Calibration Menu =================
-// The machine's real calibration lives here, on the display board. It is saved to flash
-// and pushed to the motor board on boot and on every change, overwriting the motor
-// board's own values. The defaults below are only used until a value is saved, and the
-// belt pitch / steps-per-mm defaults predate the switch to GT3 (3 mm) belts: set them
-// from the Calibration screen.
+// Calibration lives on this board. It's saved to flash and sent to the motor board at boot
+// and on every change, overwriting the motor board's values. The defaults below only apply
+// until something is saved, and belt pitch / steps-per-mm are still from the old 2 mm belts,
+// so set them on the Calibration screen.
 struct CalibParam {
   const char* label;
   const char* unit;
@@ -145,9 +144,9 @@ const int HOW_VIEW_X = 20, HOW_VIEW_Y = 60, HOW_VIEW_W = 400, HOW_VIEW_H = 250;
 
 const float X_AXIS_MAX = 15000;
 
-// Physical amplitude for converting a curve into motor targets. Must match the motor
-// board's DISPLAY_RADIUS_MAX. Do NOT tie it to the graph's autoscale value below: that
-// starts small, so the first run would only use a fraction of the carriage's range.
+// Amplitude used to turn a curve into motor targets. Has to match DISPLAY_RADIUS_MAX on the
+// motor board. Don't use the graph's autoscale value for this: it starts small, so the
+// first run would only use part of the carriage travel.
 const float FUNC_SEND_SCALE = 8000;
 
 // Autoscaling axis bounds. Display only, never used for motor commands.
@@ -168,8 +167,8 @@ int selectedCoeff = 0; // 0=A, 1=B, 2=C
 bool waitingForAck = false;
 
 // Results Engine Variables
-// The on-screen "Actual Integral" uses MECH_CALIBRATION_CONST, a rough display-only
-// estimate, not the true integral. Use the motor board's RESULT line for real data.
+// "Actual Integral" on screen uses MECH_CALIBRATION_CONST and is only a rough estimate.
+// For real data use the RESULT line from the motor board.
 float theoIntTotal = 0;
 float lastX_val = 0;
 const float MECH_CALIBRATION_CONST = 0.0025;
@@ -218,7 +217,7 @@ void loadCalibFromPrefs() {
   prefs.end();
 }
 
-// On this board, Serial IS the link to the motor board, not a USB debug console.
+// Serial on this board goes to the motor board, not a USB console.
 void sendCalibToMotor() {
   Serial.print("CALIB:");
   for (int i = 0; i < 10; i++) {
@@ -621,7 +620,7 @@ void showRunScreen(const char* title) {
   drawPanelFrame(PANEL2_LEFT, "Integral", "Rotation", "Turntable", -integralAxisMax, integralAxisMax);
 }
 
-// Redraws the run screen WITHOUT resetting progress, so a run resumes after viewing Results.
+// Redraws the run screen but keeps progress, so a run can continue after Results.
 void resumeRunScreen(const char* title) {
   tft.fillScreen(COLOR_PAPER);
   drawTitle(title);
@@ -651,9 +650,7 @@ int mapToPanelY(float y, float yMin, float yMax) {
   return (PANEL_TOP + PANEL_H) - (int)(ratio * PANEL_H);
 }
 
-// Snaps a value up to a "clean" round number (1/2/2.5/5/10 x a power of
-// ten) so the axis grows in sensible steps instead of jittering to an odd
-// number after every single sample.
+// Rounds up to 1/2/2.5/5/10 x a power of ten so the axis grows in clean steps.
 float niceAxisCeiling(float value) {
   if (value <= 0) return 1000;
   float mag = pow(10, floor(log10(value)));

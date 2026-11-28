@@ -1,24 +1,22 @@
 /*
-  Eye Switch - ESP32 relay bridge
+  Eye switch: ESP32 relay box.
 
-  Reads one command per line from the Android app over USB serial and pulses a
-  relay that closes a 3.5 mm mono jack. To the toy, this looks exactly like an
-  ordinary adapted switch being pressed.
+  Reads one command per line from the Android app over USB serial and pulses a relay
+  wired to a 3.5 mm mono jack. To the toy it's the same as a normal adapted switch press.
 
   Protocol:
       A<ms>\n   pulse relay A (jack A), e.g. A250
       B<ms>\n   pulse relay B (jack B)
-      T<ms>\n   same as A, kept so the first app version still works
+      T<ms>\n   same as A, for the first app version
       PING\n    replies PONG
   Anything else is ignored. Pulse length is clamped to MIN/MAX_PULSE_MS.
 
   Wiring:
     ESP32 5V -> VCC, GND -> GND, D5 -> IN1 (A), D18 -> IN2 (B, optional)
-    each relay's COM / NO -> the two wires of its jack (NO stays open until pressed)
+    each relay's COM / NO -> the two wires of its jack (NO is open until pressed)
 
-  IMPORTANT: most cheap relay modules energise when IN is pulled LOW. Set
-  RELAY_ACTIVE_HIGH to match your board. If a relay clicks on at power-up and
-  off when triggered, you have it the wrong way round.
+  Most cheap relay modules switch on when IN is LOW. Set RELAY_ACTIVE_HIGH to match.
+  If a relay clicks on at power-up and off when triggered, it's the wrong way round.
 */
 
 const int  RELAY_A_PIN       = 5;
@@ -31,7 +29,7 @@ const int  MAX_PULSE_MS      = 2000;
 
 const unsigned long SERIAL_BAUD = 115200;
 
-// The LED gives a visible confirmation while testing without the phone.
+// LED shows each press, handy when testing without the phone.
 const int LED_PIN = 2;
 
 void setRelay(int pin, bool closed) {

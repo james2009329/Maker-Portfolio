@@ -54,15 +54,15 @@ dependencies {
     implementation("androidx.core:core-splashscreen:1.0.1")
     implementation("androidx.viewpager2:viewpager2:1.1.0")
 
-    // CameraX - preview and frame analysis
+    // CameraX: preview and frame analysis
     val camerax = "1.3.4"
     implementation("androidx.camera:camera-core:$camerax")
     implementation("androidx.camera:camera-camera2:$camerax")
     implementation("androidx.camera:camera-lifecycle:$camerax")
     implementation("androidx.camera:camera-view:$camerax")
 
-    // MediaPipe Face Landmarker - finds the face and irises and reports where the eyes
-    // are looking. Runs entirely on the phone, no internet needed once installed.
+    // MediaPipe Face Landmarker: finds the face and irises and reports where the eyes are
+    // looking. Runs on the phone, no internet needed after install.
     implementation("com.google.mediapipe:tasks-vision:0.10.14")
 
     // USB serial to the ESP32

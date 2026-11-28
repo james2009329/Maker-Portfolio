@@ -10,9 +10,8 @@ import android.util.AttributeSet
 import android.view.View
 
 /**
- * Drawn over the camera preview on the set-up screen: an oval to fit the student's face
- * into. Grey and dashed while it is still looking, solid green once the face is centred
- * and a sensible size.
+ * Oval over the camera preview on the setup screen to line the face up with. Grey and
+ * dashed until the face is centred and a good size, then solid green.
  */
 class FaceGuideView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null
@@ -48,7 +47,7 @@ class FaceGuideView @JvmOverloads constructor(
     }
 
     companion object {
-        /** Face centred and filling a sensible part of the frame. Box is 0-1 on each axis. */
+        /** True if the face is centred and a reasonable size. Box is 0-1 on each axis. */
         fun isWellPlaced(box: RectF?): Boolean {
             if (box == null) return false
             val cx = box.centerX()
@@ -60,8 +59,8 @@ class FaceGuideView @JvmOverloads constructor(
 }
 
 /**
- * A live left-right meter for the set-up screen. The dot moves left or right with the
- * student's eyes; the small ticks show where a look starts to count.
+ * Left/right meter on the setup screen. The dot follows the eyes and the ticks mark
+ * where a look starts to count.
  */
 class GazeMeterView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null
